@@ -39,21 +39,35 @@
 
 ## 安装方法
 
-### 环境要求
+### 一键安装 / 更新（推荐）
+
+在终端中执行下面这一行命令即可完成安装或更新（支持 macOS / Linux，若系统缺少 `mcp` 依赖会自动创建插件独立 `.venv` 虚拟环境，不污染全局环境）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/install.sh | bash
+```
+
+### 一键卸载
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/uninstall.sh | bash
+```
+
+### 环境要求与手动安装
 
 - **Antigravity**（桌面端 App 或 IDE）
-- **Python 3.10+** 且已安装 `mcp` 依赖（`pip install "mcp>=1.10.0"`），**或**本机已安装 [`uv`](https://docs.astral.sh/uv/)。
+- **Python 3.10+**（已安装 `mcp>=1.10.0` 或 [`uv`](https://docs.astral.sh/uv/)；使用上方一键脚本时会自动处理依赖）
 
-### 一键克隆安装
-
-将仓库克隆到 Antigravity 的全局插件目录即可自动发现，无需手动修改任何配置文件：
+如需手动克隆安装：
 
 ```bash
 git clone https://github.com/coderclsld/antigravity-mcp-skills-inspector.git \
   ~/.gemini/config/plugins/mcp-skills-inspector
 ```
 
-如果你的 `mcp` 库安装在独立的 Python 虚拟环境中（不在默认 `PATH` 下），可以在 `mcp_config.json` 中通过 `MCP_INSPECTOR_PYTHON` 指定解释器路径：
+Antigravity 会自动发现 `~/.gemini/config/plugins/` 下的插件，无需修改其他配置。
+
+如果你的 `mcp` 库安装在独立的 Python 虚拟环境中（不在默认 `PATH` 下且未使用 `.venv`），可以在 `mcp_config.json` 中通过 `MCP_INSPECTOR_PYTHON` 指定解释器路径：
 
 ```json
 {

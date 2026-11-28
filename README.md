@@ -39,14 +39,26 @@
 
 ## Installation
 
-### Prerequisites
+### One-Line Install (Recommended)
+
+Run in your terminal (works on macOS and Linux; automatically clones/updates into `~/.gemini/config/plugins/mcp-skills-inspector` and sets up an isolated `.venv` for `mcp` if needed):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/install.sh | bash
+```
+
+### Uninstall
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/uninstall.sh | bash
+```
+
+### Prerequisites & Manual Install
 
 - **Antigravity** (Desktop App or IDE)
-- **Python 3.10+** with the `mcp` package (`pip install "mcp>=1.10.0"`), **or** [`uv`](https://docs.astral.sh/uv/) installed on your `PATH`.
+- **Python 3.10+** (with `mcp>=1.10.0`, or [`uv`](https://docs.astral.sh/uv/); `install.sh` handles this automatically)
 
-### Quick Install
-
-Clone this repository directly into Antigravity's global plugins directory:
+If you prefer manual installation:
 
 ```bash
 git clone https://github.com/coderclsld/antigravity-mcp-skills-inspector.git \
@@ -55,7 +67,7 @@ git clone https://github.com/coderclsld/antigravity-mcp-skills-inspector.git \
 
 Antigravity automatically discovers plugins placed under `~/.gemini/config/plugins/` — no manual config editing required.
 
-If your `mcp` package lives in a custom Python virtual environment (not on the default `PATH`), you can point `MCP_INSPECTOR_PYTHON` to that interpreter in `mcp_config.json`:
+If your `mcp` package lives in a custom Python virtual environment (not on the default `PATH` and not using `.venv`), you can point `MCP_INSPECTOR_PYTHON` to that interpreter in `mcp_config.json`:
 
 ```json
 {
