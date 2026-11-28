@@ -1,14 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="https://github.com/coderclsld/antigravity-mcp-skills-inspector"
+REPO="coderclsld/antigravity-mcp-skills-inspector"
+REPO_URL="https://github.com/${REPO}"
 INSTALL_DIR="${HOME}/.gemini/config/plugins/mcp-skills-inspector"
 
-echo "Installing MCP & Skills Inspector for Antigravity..."
+OS_RAW="$(uname -s)"
+ARCH_RAW="$(uname -m)"
+
+case "$OS_RAW" in
+  Darwin) OS="darwin" ;;
+  Linux)  OS="linux" ;;
+  *)
+    echo "Unsupported OS: $OS_RAW (supported: macOS, Linux)" >&2
+    exit 1
+    ;;
+esac
+
+case "$ARCH_RAW" in
+  arm64|aarch64) ARCH="arm64" ;;
+  x86_64|amd64)  ARCH="amd64" ;;
+  *)
+    echo "Unsupported architecture: $ARCH_RAW (supported: arm64, x86_64)" >&2
+    exit 1
+    ;;
+esac
+
+BIN_NAME="mcp-skills-inspector-${OS}-${ARCH}"
+BIN_URL="${REPO_URL}/releases/latest/download/${BIN_NAME}"
+
+echo "Installing MCP & Skills Inspector (${OS}/${ARCH})..."
 mkdir -p "$(dirname "$INSTALL_DIR")"
 
 if [ -d "$INSTALL_DIR/.git" ]; then
-  echo "Existing git install detected. Updating $INSTALL_DIR..."
+  echo "Updating existing installation at $INSTALL_DIR..."
   git -C "$INSTALL_DIR" pull --ff-only
 elif command -v git >/dev/null 2>&1; then
   if [ -e "$INSTALL_DIR" ]; then
@@ -29,24 +54,27 @@ else
   mv "$TMP_DIR"/antigravity-mcp-skills-inspector-* "$INSTALL_DIR"
 fi
 
-chmod +x "$INSTALL_DIR/bin/run.sh" "$INSTALL_DIR/bin/server.py"
+mkdir -p "$INSTALL_DIR/bin"
+TARGET_BIN="$INSTALL_DIR/bin/mcp-skills-inspector"
+TMP_BIN="${TARGET_BIN}.tmp"
 
-if command -v python3 >/dev/null 2>&1 && python3 -c "import mcp" >/dev/null 2>&1; then
-  echo "Using system python3 with mcp already installed."
-elif command -v uv >/dev/null 2>&1; then
-  echo "Using uv runtime for mcp dependencies."
-elif command -v python3 >/dev/null 2>&1; then
-  echo "Creating isolated virtualenv at $INSTALL_DIR/.venv and installing mcp>=1.10.0..."
-  python3 -m venv "$INSTALL_DIR/.venv"
-  "$INSTALL_DIR/.venv/bin/pip" install --quiet --upgrade "mcp>=1.10.0"
+echo "Downloading prebuilt binary: $BIN_URL"
+if curl -fsSL "$BIN_URL" -o "$TMP_BIN"; then
+  mv "$TMP_BIN" "$TARGET_BIN"
+  chmod +x "$TARGET_BIN"
+elif command -v go >/dev/null 2>&1; then
+  rm -f "$TMP_BIN"
+  echo "Prebuilt binary not available yet; building from source with Go..."
+  (cd "$INSTALL_DIR" && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$TARGET_BIN" .)
+  chmod +x "$TARGET_BIN"
 else
-  echo "Error: Python 3.10+ (or 'uv') is required to run mcp-skills-inspector." >&2
-  echo "Please install Python 3 or uv and re-run this script." >&2
+  rm -f "$TMP_BIN"
+  echo "Error: failed to download binary from $BIN_URL and 'go' is not installed locally." >&2
   exit 1
 fi
 
 echo ""
-echo "Installed successfully to: $INSTALL_DIR"
+echo "Installed successfully (zero runtime dependencies) to: $INSTALL_DIR"
 echo "Open Antigravity and launch 'MCP & Skills' from:"
 echo "  - Left sidebar (Full-page view)"
 echo "  - Side pane '+' menu (Auxiliary panel)"

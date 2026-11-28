@@ -1,8 +1,7 @@
 {
   "mcpServers": {
     "inspector": {
-      "command": "bash",
-      "args": ["${PLUGIN_ROOT}/bin/run.sh"]
+      "command": "${PLUGIN_ROOT}/bin/mcp-skills-inspector"
     }
   }
 }

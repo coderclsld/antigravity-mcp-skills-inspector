@@ -16,6 +16,7 @@
 
 ## 核心特性
 
+- **零运行时依赖**：采用 Go 编译为单个静态二进制（前端页面通过 `go:embed` 内嵌），用户安装后**无需 Python、无需 Node.js、无需 `pip`/`.venv`**，开箱即用。
 - **MCP 服务与工具参数检视**：自动聚合全局 `~/.gemini/config/mcp_config.json`、插件 `mcp_config.json` 以及运行态已同步工具目录 `~/.gemini/antigravity/mcp/`。支持按状态筛选（`已连接` / `未同步` / `已禁用`）、关键字搜索，并展开查看每个工具的描述与必填/选填参数。
 - **四源 Skills 浏览与原文预览**：自动扫描 `~/.gemini/config/skills/`、`~/.agents/skills/`、`~/.gemini/config/plugins/*/skills/` 与 Antigravity 内置 Skills 目录，点击即可弹窗阅读完整 `SKILL.md`。
 - **Plugins 总览**：展示 `~/.gemini/config/plugins/` 下所有插件的启用状态、版本、描述及包含的 MCP / Skill 数量。
@@ -41,7 +42,7 @@
 
 ### 一键安装 / 更新（推荐）
 
-在终端中执行下面这一行命令即可完成安装或更新（支持 macOS / Linux，若系统缺少 `mcp` 依赖会自动创建插件独立 `.venv` 虚拟环境，不污染全局环境）：
+支持 macOS（Apple Silicon / Intel）与 Linux（x86_64 / arm64），会自动下载预编译好的 Go 静态二进制到 `~/.gemini/config/plugins/mcp-skills-inspector`，**无需 Python 或 Node.js 环境**：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/install.sh | bash
@@ -53,35 +54,19 @@ curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-i
 curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/uninstall.sh | bash
 ```
 
-### 环境要求与手动安装
+### 手动从源码构建
 
 - **Antigravity**（桌面端 App 或 IDE）
-- **Python 3.10+**（已安装 `mcp>=1.10.0` 或 [`uv`](https://docs.astral.sh/uv/)；使用上方一键脚本时会自动处理依赖）
-
-如需手动克隆安装：
+- **Go 1.24+**（仅手动源码编译时需要；使用上方一键脚本会自动下载预编译版本）
 
 ```bash
 git clone https://github.com/coderclsld/antigravity-mcp-skills-inspector.git \
   ~/.gemini/config/plugins/mcp-skills-inspector
+cd ~/.gemini/config/plugins/mcp-skills-inspector
+CGO_ENABLED=0 go build -ldflags="-s -w" -o bin/mcp-skills-inspector .
 ```
 
 Antigravity 会自动发现 `~/.gemini/config/plugins/` 下的插件，无需修改其他配置。
-
-如果你的 `mcp` 库安装在独立的 Python 虚拟环境中（不在默认 `PATH` 下且未使用 `.venv`），可以在 `mcp_config.json` 中通过 `MCP_INSPECTOR_PYTHON` 指定解释器路径：
-
-```json
-{
-  "mcpServers": {
-    "inspector": {
-      "command": "bash",
-      "args": ["${PLUGIN_ROOT}/bin/run.sh"],
-      "env": {
-        "MCP_INSPECTOR_PYTHON": "/path/to/your/venv/bin/python3"
-      }
-    }
-  }
-}
-```
 
 ---
 
@@ -99,17 +84,16 @@ Antigravity 会自动发现 `~/.gemini/config/plugins/` 下的插件，无需修
 
 ## 二次开发
 
-仓库中已预编译好 `ui/dist/app.html`，普通用户安装插件无需 Node.js 环境。
+前端 `ui/dist/app.html` 已预编译并通过 `//go:embed ui/dist/app.html` 直接内嵌进 Go 二进制中。
 
-如果你修改了前端源码（`ui/src/app.ts` 或 `ui/template.html`），可按如下步骤重新打包：
+如果你修改了前端（`ui/src/app.ts` / `ui/template.html`）或后端（`main.go`），可按如下步骤重新编译：
 
 ```bash
-cd ui
-npm install
-npm run build
+cd ui && npm install && npm run build && cd ..
+CGO_ENABLED=0 go build -ldflags="-s -w" -o bin/mcp-skills-inspector .
 ```
 
-打包脚本会通过 `esbuild` 生成符合 MCP App CSP 规范的单文件 `ui/dist/app.html`。
+如需在不重编 Go 二进制的情况下快速调试前端 HTML，可设置环境变量 `INSPECTOR_APP_HTML=/path/to/ui/dist/app.html`。
 
 ---
 

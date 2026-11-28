@@ -16,6 +16,7 @@
 
 ## Features
 
+- **Zero Runtime Dependencies**: Ships as a single prebuilt static Go binary with the HTML UI embedded (`go:embed`) — **no Python, no Node.js, no `pip`/`venv` required**.
 - **MCP Servers & Tool Schemas**: Aggregates servers configured in `~/.gemini/config/mcp_config.json`, plugin `mcp_config.json` files, and runtime-synced schemas under `~/.gemini/antigravity/mcp/`. Filter by status (`Connected`, `Configured`, `Disabled`), inspect transport/endpoints, and expand any server to view its tools and required/optional parameters.
 - **4-Source Skills Browser**: Scans `~/.gemini/config/skills/`, `~/.agents/skills/`, `~/.gemini/config/plugins/*/skills/`, and Antigravity built-in skills. Click any Skill card to preview its `SKILL.md` content in a modal.
 - **Plugins Overview**: Lists installed plugins under `~/.gemini/config/plugins/` with enabled/disabled state, version, description, and bundled MCP/Skill counts.
@@ -41,7 +42,7 @@
 
 ### One-Line Install (Recommended)
 
-Run in your terminal (works on macOS and Linux; automatically clones/updates into `~/.gemini/config/plugins/mcp-skills-inspector` and sets up an isolated `.venv` for `mcp` if needed):
+Run in your terminal (macOS Apple Silicon / Intel & Linux x86_64 / arm64). Downloads the prebuilt static Go binary into `~/.gemini/config/plugins/mcp-skills-inspector` with zero Python or Node.js dependencies:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/install.sh | bash
@@ -53,35 +54,19 @@ curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-i
 curl -fsSL https://raw.githubusercontent.com/coderclsld/antigravity-mcp-skills-inspector/main/uninstall.sh | bash
 ```
 
-### Prerequisites & Manual Install
+### Manual / Build from Source
 
 - **Antigravity** (Desktop App or IDE)
-- **Python 3.10+** (with `mcp>=1.10.0`, or [`uv`](https://docs.astral.sh/uv/); `install.sh` handles this automatically)
-
-If you prefer manual installation:
+- **Go 1.24+** (only needed if building from source instead of using `install.sh`)
 
 ```bash
 git clone https://github.com/coderclsld/antigravity-mcp-skills-inspector.git \
   ~/.gemini/config/plugins/mcp-skills-inspector
+cd ~/.gemini/config/plugins/mcp-skills-inspector
+CGO_ENABLED=0 go build -ldflags="-s -w" -o bin/mcp-skills-inspector .
 ```
 
 Antigravity automatically discovers plugins placed under `~/.gemini/config/plugins/` — no manual config editing required.
-
-If your `mcp` package lives in a custom Python virtual environment (not on the default `PATH` and not using `.venv`), you can point `MCP_INSPECTOR_PYTHON` to that interpreter in `mcp_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "inspector": {
-      "command": "bash",
-      "args": ["${PLUGIN_ROOT}/bin/run.sh"],
-      "env": {
-        "MCP_INSPECTOR_PYTHON": "/path/to/your/venv/bin/python3"
-      }
-    }
-  }
-}
-```
 
 ---
 
@@ -99,17 +84,16 @@ Once installed and discovered:
 
 ## Development
 
-The UI bundle (`ui/dist/app.html`) is pre-built and checked into the repository so users do not need Node.js to install the plugin.
+The UI bundle (`ui/dist/app.html`) is pre-built and embedded directly into the Go binary via `//go:embed ui/dist/app.html`.
 
-If you want to modify the frontend (`ui/src/app.ts` or `ui/template.html`):
+If you modify the frontend (`ui/src/app.ts` or `ui/template.html`) or backend (`main.go`):
 
 ```bash
-cd ui
-npm install
-npm run build
+cd ui && npm install && npm run build && cd ..
+CGO_ENABLED=0 go build -ldflags="-s -w" -o bin/mcp-skills-inspector .
 ```
 
-This bundles everything into a single CSP-compliant `ui/dist/app.html` using `esbuild`.
+For fast UI iteration without rebuilding the Go binary, set `INSPECTOR_APP_HTML=/path/to/ui/dist/app.html` in the environment.
 
 ---
 

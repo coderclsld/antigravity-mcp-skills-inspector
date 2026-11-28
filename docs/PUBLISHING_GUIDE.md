@@ -69,8 +69,8 @@ grep -rn "/Users/" . || echo "OK: no hardcoded user path"
 # 2. 确认没有把 node_modules 或 .DS_Store 纳入追踪
 ls -la ui/
 
-# 3. 验证脚本与 Python 语法
-bash -n bin/run.sh && python3 -m py_compile bin/server.py && echo "Syntax OK"
+# 3. 验证脚本语法与 Go 构建检查
+bash -n install.sh uninstall.sh && go vet ./... && echo "Checks OK"
 ```
 
 ---
