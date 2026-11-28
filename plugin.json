@@ -1,7 +1,7 @@
 {
   "name": "mcp-skills-inspector",
   "displayName": "MCP & Skills Inspector",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Inspect connected MCP servers, their tools, installed Skills, and Antigravity plugins in an interactive side pane or full-page sidebar view.",
   "logo": "assets/logo.svg",
   "homepage": "https://github.com/coderclsld/antigravity-mcp-skills-inspector",

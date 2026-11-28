@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "inspector": {
-      "command": "${PLUGIN_ROOT}/bin/mcp-skills-inspector"
+      "command": "env",
+      "args": ["${PLUGIN_ROOT}/bin/mcp-skills-inspector"]
     }
   }
 }

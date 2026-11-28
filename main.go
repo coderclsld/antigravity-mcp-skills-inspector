@@ -23,7 +23,7 @@ const (
 	appURI        = "ui://mcp-skills-inspector/app.html"
 	maxSkillBytes = 100 * 1024
 	serverName    = "mcp-skills-inspector"
-	serverVersion = "2.0.0"
+	serverVersion = "2.0.1"
 )
 
 type rpcRequest struct {
