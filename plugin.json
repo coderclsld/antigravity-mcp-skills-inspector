@@ -1,0 +1,17 @@
+{
+  "name": "mcp-skills-inspector",
+  "displayName": "MCP & Skills Inspector",
+  "version": "1.0.0",
+  "description": "Inspect connected MCP servers, their tools, installed Skills, and Antigravity plugins in an interactive side pane or full-page sidebar view.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://github.com/coderclsld/antigravity-mcp-skills-inspector",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/coderclsld/antigravity-mcp-skills-inspector"
+  },
+  "suggestedPrompts": [
+    "Show me all connected MCP servers and their tools",
+    "Open the MCP & Skills Inspector to browse installed Skills",
+    "Check which MCP servers are synced, unconfigured, or disabled"
+  ]
+}

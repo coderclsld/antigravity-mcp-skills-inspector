@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP &amp; Skills Inspector</title>
+  <style>
+    :root {
+      --bg-1: var(--color-background-primary, #ffffff);
+      --bg-2: var(--color-background-secondary, #f8fafc);
+      --bg-3: var(--color-background-tertiary, #f1f5f9);
+      --fg-1: var(--color-text-primary, #0f172a);
+      --fg-2: var(--color-text-secondary, #475569);
+      --fg-3: var(--color-text-tertiary, #64748b);
+      --bd-1: var(--color-border-primary, #e2e8f0);
+      --bd-2: var(--color-border-secondary, #cbd5e1);
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --muted-soft: rgba(100, 116, 139, 0.14);
+      --font-ui: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-1: var(--color-background-primary, #0f172a);
+      --bg-2: var(--color-background-secondary, #1e293b);
+      --bg-3: var(--color-background-tertiary, #334155);
+      --fg-1: var(--color-text-primary, #f1f5f9);
+      --fg-2: var(--color-text-secondary, #cbd5e1);
+      --fg-3: var(--color-text-tertiary, #94a3b8);
+      --bd-1: var(--color-border-primary, #334155);
+      --bd-2: var(--color-border-secondary, #475569);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-1);
+      color: var(--fg-1);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 14px 16px 20px;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--bd-1);
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--fg-3);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--bd-1);
+      font-size: 11px;
+      color: var(--fg-2);
+      font-weight: 500;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-2);
+      color: var(--fg-1);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-3);
+      border-color: var(--bd-2);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--bd-1);
+      padding-bottom: 6px;
+    }
+
+    .tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg-2);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab:hover {
+      background: var(--bg-2);
+      color: var(--fg-1);
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-3);
+      color: var(--fg-2);
+    }
+
+    .tab.active .tab-count {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 200px;
+      min-width: 160px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-2);
+      color: var(--fg-1);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-2);
+      color: var(--fg-2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--bg-2);
+      border: 1px solid var(--bd-1);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-header:hover {
+      background: var(--bg-3);
+    }
+
+    .card-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.connected { background: var(--ok); }
+    .dot.configured { background: var(--warn); }
+    .dot.disabled { background: var(--fg-3); }
+
+    .card-name {
+      font-weight: 600;
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .badge.connected { background: var(--ok-soft); color: var(--ok); }
+    .badge.configured { background: var(--warn-soft); color: var(--warn); }
+    .badge.disabled { background: var(--muted-soft); color: var(--fg-3); }
+    .badge.neutral { background: var(--bg-3); color: var(--fg-2); border-color: var(--bd-1); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent); }
+
+    .mono-line {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-2);
+      word-break: break-all;
+    }
+
+    .meta-line {
+      font-size: 11px;
+      color: var(--fg-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      font-size: 11px;
+      color: var(--fg-3);
+      transition: transform 0.15s ease;
+    }
+
+    .chevron.open {
+      transform: rotate(90deg);
+    }
+
+    .card-body {
+      border-top: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kv-block {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-2);
+      border: 1px solid var(--bd-1);
+      border-radius: 6px;
+      padding: 6px 8px;
+      color: var(--fg-2);
+      word-break: break-all;
+    }
+
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tool-item {
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: var(--bg-2);
+      border: 1px solid var(--bd-1);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tool-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .tool-desc {
+      font-size: 11.5px;
+      color: var(--fg-2);
+    }
+
+    .param-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .param-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      color: var(--fg-2);
+    }
+
+    .param-tag.req {
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .skill-desc {
+      font-size: 12px;
+      color: var(--fg-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--fg-3);
+      background: var(--bg-2);
+      border: 1px dashed var(--bd-1);
+      border-radius: 9px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 760px;
+      max-height: 85vh;
+      background: var(--bg-1);
+      border: 1px solid var(--bd-1);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--bd-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-2);
+    }
+
+    .modal-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      word-break: break-all;
+    }
+
+    .modal-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--fg-3);
+      word-break: break-all;
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--fg-1);
+      margin: 0;
+    }
+
+    .error-banner {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-soft);
+      color: var(--fg-1);
+      border: 1px solid var(--warn);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" class="app">
+    <div class="empty">正在连接 Antigravity 并加载 MCP &amp; Skills 数据…</div>
+  </div>
+  <script>/*__APP_SCRIPT__*/</script>
+</body>
+</html>
